@@ -326,7 +326,22 @@
       inscMap[i.sorteio_id].push(i);
     });
 
-    document.getElementById('listaSorteios').innerHTML = sorteios.map(s => renderSorteioCard(s, inscMap[s.id] || [])).join('');
+    // Separa abertos e encerrados
+    const abertos     = sorteios.filter(s => s.status === 'aberto');
+    const encerrados  = sorteios.filter(s => s.status !== 'aberto');
+
+    let html = abertos.map(s => renderSorteioCard(s, inscMap[s.id] || [])).join('');
+
+    if (encerrados.length) {
+      html += `<div style="margin:28px 0 16px; display:flex; align-items:center; gap:12px;">
+        <div style="flex:1; height:1px; background:#e8edf2;"></div>
+        <span style="font-size:11px; font-weight:700; color:#aaa; text-transform:uppercase; letter-spacing:1px; white-space:nowrap;">⚫ Encerrados (${encerrados.length})</span>
+        <div style="flex:1; height:1px; background:#e8edf2;"></div>
+      </div>`;
+      html += encerrados.map(s => renderSorteioCard(s, inscMap[s.id] || [])).join('');
+    }
+
+    document.getElementById('listaSorteios').innerHTML = html || '<div class="empty">Nenhum sorteio criado ainda.</div>';
   }
 
   function renderSorteioCard(s, inscs) {
@@ -353,6 +368,9 @@
       : '';
     const btnEditar = s.status === 'aberto'
       ? `<button class="btn btn-gray btn-sm" onclick="toggleEditar('${s.id}')">✏️ Editar</button>`
+      : '';
+    const btnExcluir = s.status !== 'aberto'
+      ? `<button class="btn btn-red btn-sm" onclick="excluirSorteio('${s.id}', '${esc(s.titulo)}')">🗑️ Excluir</button>`
       : '';
 
     const localHtml = s.local ? `<span>📍 ${s.local}</span>` : '';
@@ -429,7 +447,7 @@
           <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:8px;">Inscritos</div>
           ${inscritosHtml}
           ${ganhadorBox}
-          <div class="acoes-sorteio">${btnEditar}${btnSortear}${btnEncerrar}</div>
+          <div class="acoes-sorteio">${btnEditar}${btnSortear}${btnEncerrar}${btnExcluir}</div>
         </div>
         ${editPanel}
       </div>`;
@@ -633,6 +651,16 @@
     }
 
     fecharModalSorteio();
+    carregarSorteios();
+  }
+
+  // ── Excluir ────────────────────────────────────────────────────
+  async function excluirSorteio(id, titulo) {
+    if (!confirm(`Excluir o sorteio "${titulo}"?\n\nEsta ação remove o sorteio e todas as inscrições. Não pode ser desfeita.`)) return;
+    // Remove inscrições primeiro
+    await sb.from('sorteio_inscricoes').delete().eq('sorteio_id', id);
+    const { error } = await sb.from('sorteios').delete().eq('id', id);
+    if (error) { alert('Erro ao excluir: ' + error.message); return; }
     carregarSorteios();
   }
 
