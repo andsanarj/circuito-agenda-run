@@ -299,7 +299,7 @@
 </div>
 
 <footer>
-  Circuito Agenda Run · <a href="mailto:agendarun@agendarun.com.br" style="color:#1F4E79">agendarun@agendarun.com.br</a> · Grande São Paulo · Temporada 2026
+  Circuito Agenda Run · <a href="mailto:agendarun@agendarun.com.br" style="color:#1F4E79">agendarun@agendarun.com.br</a> · Grande São Paulo · Temporada 2026/27
 </footer>
 
 <script>
@@ -318,7 +318,7 @@
       document.getElementById('badgeTemporada').textContent = temporadaAtual;
       document.getElementById('filtroTemporada').options[0].textContent = temporadaAtual + ' (atual)';
     } else {
-      document.getElementById('badgeTemporada').textContent = 'Temporada 2026';
+      document.getElementById('badgeTemporada').textContent = 'Temporada 2026/27';
     }
 
     // Buscar temporadas anteriores (arquivadas)
@@ -366,7 +366,11 @@
 
     // Stats
     const { count: totalCorredores } = await client.from('corredores_publico').select('*', { count: 'exact', head: true });
-    const { count: totalEventos } = await client.from('eventos').select('*', { count: 'exact', head: true }).eq('ativo', true);
+    let eventosQuery = client.from('eventos').select('*', { count: 'exact', head: true }).eq('ativo', true);
+    if (temporadaAtual && temporadaAtual !== 'Temporada atual') {
+      eventosQuery = eventosQuery.eq('temporada', temporadaAtual);
+    }
+    const { count: totalEventos } = await eventosQuery;
     const totalPts = dadosCompletos.reduce((s, r) => s + (r.total_pontos || 0), 0);
 
     document.getElementById('totalCorredores').textContent = totalCorredores || 0;

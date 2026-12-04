@@ -183,7 +183,7 @@
 
     // Buscar config (temporada atual)
     const { data: cfg } = await sb.from('config').select('value').eq('key', 'temporada_atual').single();
-    const temporadaAtual = cfg?.value || 'Temporada 2026';
+    const temporadaAtual = cfg?.value || 'Temporada 2026/27';
 
     // Buscar resultados aprovados
     const { data: resultados } = await sb

@@ -195,7 +195,7 @@
         <div class="hero-nome" id="heroNome">…</div>
         <a id="btnAreaAssinantes" href="assinantes.html" style="display:none; background:#E8622A; color:#fff; font-size:12px; font-weight:700; padding:6px 14px; border-radius:20px; text-decoration:none; font-family:'Barlow Condensed',sans-serif; letter-spacing:0.5px; white-space:nowrap;">⭐ Área exclusiva</a>
       </div>
-      <div class="hero-sub">Temporada 2026 · Grande São Paulo</div>
+      <div class="hero-sub">Temporada 2026/27 · Grande São Paulo</div>
     </div>
     <div class="hero-stats">
       <div class="hero-stat">
@@ -289,7 +289,7 @@
 </div>
 
 <footer>
-  Circuito Agenda Run · <a href="mailto:agendarun@agendarun.com.br" style="color:#1F4E79">agendarun@agendarun.com.br</a> · Temporada 2026
+  Circuito Agenda Run · <a href="mailto:agendarun@agendarun.com.br" style="color:#1F4E79">agendarun@agendarun.com.br</a> · Temporada 2026/27
 </footer>
 
 <script>
@@ -576,7 +576,7 @@
         .select('id, titulo, premio, data_evento, local, data_sorteio, status')
         .eq('status', 'aberto')
         .order('created_at', { ascending: false })
-        .limit(3)
+        .limit(6)
     ];
     if (isAssinante) {
       promises.push(
