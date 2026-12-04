@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0F2D4A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Circuito AR">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Temporada II — Circuito Agenda Run</title>
+  <meta name="description" content="Regulamento e pontuação da Temporada II do Circuito Agenda Run. De 1º de dezembro de 2026 a 31 de março de 2027 · Grande São Paulo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f0f4f8; color: #1a2a3a; min-height: 100vh; display: flex; flex-direction: column; }
+    h1, h2, h3 { font-family: 'Barlow Condensed', sans-serif; }
+
+    /* ── HEADER ── */
+    header { background: #0F2D4A; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 3px solid #E8622A; }
+    header .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    header .logo img { height: 36px; }
+    header .logo span { color: #fff; font-weight: 700; font-size: 15px; }
+    header nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    header nav a { color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; background: rgba(255,255,255,0.1); padding: 7px 14px; border-radius: 20px; transition: background .15s; }
+    header nav a:hover { background: rgba(255,255,255,0.2); }
+
+    /* ── HERO ── */
+    .hero { background: linear-gradient(135deg, #0F2D4A 0%, #1F4E79 60%, #0d3a5c 100%); color: #fff; padding: 56px 24px 48px; text-align: center; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+    .hero-badge { display: inline-block; background: rgba(232,98,42,0.25); border: 1px solid rgba(232,98,42,0.5); color: #ffb085; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 5px 14px; border-radius: 20px; margin-bottom: 16px; }
+    .hero h1 { font-size: clamp(36px, 7vw, 60px); font-weight: 800; line-height: 1.05; margin-bottom: 10px; }
+    .hero h1 span { color: #E8622A; }
+    .hero-meta { color: #a8c8e8; font-size: 15px; margin-bottom: 20px; }
+    .hero-desc { max-width: 620px; margin: 0 auto 32px; color: #c8dff0; font-size: 15px; line-height: 1.65; }
+    .hero-ctas { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary { background: #E8622A; color: #fff; font-weight: 700; font-size: 14px; padding: 12px 22px; border-radius: 10px; text-decoration: none; transition: background .15s, transform .1s; }
+    .btn-primary:hover { background: #d4541e; transform: translateY(-1px); }
+    .btn-outline { background: rgba(255,255,255,0.1); color: #fff; font-weight: 600; font-size: 14px; padding: 12px 22px; border-radius: 10px; text-decoration: none; border: 1px solid rgba(255,255,255,0.25); transition: background .15s; }
+    .btn-outline:hover { background: rgba(255,255,255,0.18); }
+
+    /* ── CONTEÚDO ── */
+    .container { max-width: 780px; margin: 0 auto; padding: 48px 20px 64px; flex: 1; }
+
+    /* Âncoras de navegação interna */
+    .nav-toc { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 36px; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+    .nav-toc a { color: #1F4E79; font-size: 13px; font-weight: 600; text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; transition: border-color .15s; }
+    .nav-toc a:hover { border-color: #E8622A; }
+
+    /* Seções */
+    .section { background: #fff; border-radius: 14px; padding: 32px 36px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 24px; }
+    @media (max-width: 600px) { .section { padding: 24px 20px; } }
+    .section-title { font-size: 26px; font-weight: 800; color: #0F2D4A; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+    .section-title .ico { font-size: 22px; }
+    .section p { font-size: 15px; line-height: 1.7; color: #2a3a4a; margin-bottom: 14px; }
+    .section p:last-child { margin-bottom: 0; }
+
+    /* Steps */
+    .steps { counter-reset: step; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+    .steps li { counter-increment: step; display: flex; gap: 14px; align-items: flex-start; }
+    .steps li::before { content: counter(step); min-width: 30px; height: 30px; background: #1F4E79; color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 800; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .steps li p { font-size: 15px; line-height: 1.65; color: #2a3a4a; margin: 0; }
+
+    /* Aviso / nota */
+    .nota { background: #FFF7F0; border-left: 4px solid #E8622A; border-radius: 0 8px 8px 0; padding: 14px 18px; margin-top: 18px; font-size: 14px; color: #5a3010; line-height: 1.6; }
+    .nota strong { color: #c04010; }
+
+    /* Tabelas */
+    .tabela-wrap { overflow-x: auto; margin: 18px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead th { background: #0F2D4A; color: #fff; padding: 11px 16px; text-align: left; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.3px; }
+    thead th:not(:first-child) { text-align: center; }
+    tbody td { padding: 11px 16px; border-bottom: 1px solid #eef2f6; color: #1a2a3a; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #f7fafd; }
+    tbody td:not(:first-child) { text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; color: #E8622A; }
+    .cat-label { font-weight: 600; color: #1a2a3a; display: flex; align-items: center; gap: 8px; }
+    .cat-label .stars { color: #E8622A; font-size: 13px; }
+
+    /* Tabela comparativa (assinatura) */
+    .tab-compare thead th:first-child { background: #0F2D4A; }
+    .tab-compare thead th:nth-child(2) { background: #2a4a6a; }
+    .tab-compare thead th:nth-child(3) { background: #E8622A; }
+    .tab-compare tbody td:nth-child(2) { color: #666; font-size: 18px; }
+    .tab-compare tbody td:nth-child(3) { color: #E8622A; font-size: 20px; }
+
+    /* Critérios de desempate */
+    .criteria { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .criteria li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.6; color: #2a3a4a; }
+    .criteria li .num { min-width: 26px; height: 26px; background: #EBF3FB; color: #1F4E79; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 800; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+
+    /* Premiação */
+    .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+    @media (max-width: 480px) { .podium { grid-template-columns: 1fr; } }
+    .podium-item { background: #f7fafd; border-radius: 10px; padding: 18px 14px; text-align: center; border: 2px solid #eef2f6; }
+    .podium-item .medal { font-size: 32px; margin-bottom: 6px; }
+    .podium-item .place { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .podium-item .prize { font-size: 14px; font-weight: 600; color: #1a2a3a; line-height: 1.4; }
+    .podium-item:nth-child(1) { border-color: #FFB800; background: #FFFBF0; }
+    .podium-item:nth-child(2) { border-color: #9BA3AE; background: #f9f9fb; }
+    .podium-item:nth-child(3) { border-color: #c8a87a; background: #fdf9f4; }
+
+    /* Dúvidas */
+    .contact-box { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+    .contact-box a { color: #1F4E79; font-weight: 600; font-size: 15px; text-decoration: none; border-bottom: 1px solid #b0cce8; }
+    .contact-box a:hover { color: #E8622A; border-color: #E8622A; }
+
+    /* Footer */
+    footer { text-align: center; padding: 24px; color: #999; font-size: 13px; }
+    footer a { color: #1F4E79; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">
+    <img src="logo.png" alt="Agenda Run">
+    <span>Circuito Agenda Run</span>
+  </a>
+  <nav>
+    <a href="eventos.html">🏃 Eventos</a>
+    <a href="ranking.html">🏆 Ranking</a>
+    <a href="assinatura.html">⭐ Assinatura</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">Temporada II · 2026/27</div>
+  <h1>Regulamento e<br><span>Pontuação</span></h1>
+  <div class="hero-meta">De 1º de dezembro de 2026 a 31 de março de 2027 · Grande São Paulo</div>
+  <p class="hero-desc">
+    Participe das corridas pontuáveis, registre seus resultados e acompanhe sua evolução no ranking do Circuito Agenda Run. O cadastro é gratuito, e a assinatura é opcional.
+  </p>
+  <div class="hero-ctas">
+    <a href="eventos.html" class="btn-primary">Ver eventos pontuáveis</a>
+    <a href="cadastro_corredor.html" class="btn-outline">Criar conta grátis</a>
+    <a href="ranking.html" class="btn-outline">Consultar ranking</a>
+  </div>
+</div>
+
+<!-- CONTEÚDO -->
+<div class="container">
+
+  <!-- Índice -->
+  <nav class="nav-toc" aria-label="Índice">
+    <a href="#como-participar">Como participar</a>
+    <a href="#pontuacao">Eventos e pontuação</a>
+    <a href="#bonus">Bônus da assinatura</a>
+    <a href="#prazos">Prazos e análise</a>
+    <a href="#ranking">Ranking e desempate</a>
+    <a href="#premiacao">Premiação</a>
+    <a href="#duvidas">Dúvidas</a>
+  </nav>
+
+  <!-- Como participar -->
+  <div class="section" id="como-participar">
+    <div class="section-title"><span class="ico">👟</span> Como participar</div>
+    <ol class="steps">
+      <li><p>Crie sua conta no Circuito Agenda Run.</p></li>
+      <li><p>Escolha uma corrida do calendário oficial e faça a inscrição em seu próprio nome.</p></li>
+      <li><p>Após a prova, acesse <strong>Perfil → Minhas Corridas</strong> e registre a participação, informando a distância, o número de peito e, se disponível, o link do resultado.</p></li>
+      <li><p>Após a análise e aprovação do registro, os pontos entram no ranking.</p></li>
+    </ol>
+    <div class="nota">
+      <strong>Atenção:</strong> a inscrição e o resultado devem pertencer ao próprio corredor cadastrado. Para assinantes, devem pertencer ao titular da assinatura. Resultados em nome de terceiros não são aceitos, mesmo que outra pessoa tenha feito o pagamento da inscrição.
+    </div>
+  </div>
+
+  <!-- Eventos e pontuação -->
+  <div class="section" id="pontuacao">
+    <div class="section-title"><span class="ico">📊</span> Eventos e pontuação</div>
+    <p>Somente as corridas parceiras cadastradas no calendário oficial do Circuito pontuam. Os pontos são definidos pela categoria do evento, independentemente da distância percorrida.</p>
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Categoria</th>
+            <th>Pontos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cat-label"><span class="stars">⭐</span> Comum</span></td>
+            <td>0,5</td>
+          </tr>
+          <tr>
+            <td><span class="cat-label"><span class="stars">⭐⭐</span> Destaque</span></td>
+            <td>1</td>
+          </tr>
+          <tr>
+            <td><span class="cat-label"><span class="stars">⭐⭐⭐</span> Premium</span></td>
+            <td>2</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>É contabilizado no máximo um evento por fim de semana por corredor. Caso participe de mais de uma corrida no mesmo fim de semana, será considerada a que render mais pontos.</p>
+  </div>
+
+  <!-- Bônus da assinatura -->
+  <div class="section" id="bonus">
+    <div class="section-title"><span class="ico">⭐</span> Bônus da assinatura</div>
+    <p>O assinante ativo recebe <strong>0,5 ponto adicional</strong> por evento contabilizado. Esse bônus faz parte da pontuação do ranking geral e conta para a classificação que define os premiados da temporada.</p>
+    <div class="tabela-wrap">
+      <table class="tab-compare">
+        <thead>
+          <tr>
+            <th>Categoria</th>
+            <th>Sem assinatura</th>
+            <th>Com bônus de assinante</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cat-label"><span class="stars">⭐</span> Comum</span></td>
+            <td>0,5</td>
+            <td>1</td>
+          </tr>
+          <tr>
+            <td><span class="cat-label"><span class="stars">⭐⭐</span> Destaque</span></td>
+            <td>1</td>
+            <td>1,5</td>
+          </tr>
+          <tr>
+            <td><span class="cat-label"><span class="stars">⭐⭐⭐</span> Premium</span></td>
+            <td>2</td>
+            <td>2,5</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="nota">
+      Conforme a regra atual do Circuito, caso o corredor cancele a assinatura antes do encerramento da temporada, os bônus recebidos nas corridas registradas naquela temporada serão removidos.
+    </div>
+  </div>
+
+  <!-- Prazos e análise -->
+  <div class="section" id="prazos">
+    <div class="section-title"><span class="ico">📅</span> Prazo e análise dos resultados</div>
+    <p>O corredor pode registrar suas participações até o encerramento da temporada, em <strong>31 de março de 2027</strong>. Após esse prazo, não serão aceitos novos registros referentes à Temporada II.</p>
+    <p>Cada registro passa por análise. Os pontos aparecem no ranking depois da aprovação. A equipe poderá solicitar a correção de informações ou um comprovante para confirmar que a participação e o resultado pertencem ao titular da conta.</p>
+  </div>
+
+  <!-- Ranking e desempate -->
+  <div class="section" id="ranking">
+    <div class="section-title"><span class="ico">🏆</span> Ranking e desempate</div>
+    <p>A classificação é definida pela soma dos pontos aprovados na temporada, incluindo o bônus de assinante quando aplicável. Em caso de empate, serão usados, nesta ordem, os critérios já divulgados pelo Circuito:</p>
+    <ul class="criteria">
+      <li><span class="num">1</span>Maior número de eventos participados na temporada.</li>
+      <li><span class="num">2</span>Maior pontuação obtida em eventos Premium.</li>
+      <li><span class="num">3</span>Maior soma de quilômetros percorridos nos eventos do Circuito.</li>
+    </ul>
+  </div>
+
+  <!-- Premiação -->
+  <div class="section" id="premiacao">
+    <div class="section-title"><span class="ico">🎁</span> Premiação</div>
+    <p>Os corredores classificados em 1º, 2º e 3º lugares ao final da Temporada II receberão, cada um, um tênis de corrida, conforme anunciado no calendário oficial.</p>
+    <div class="podium">
+      <div class="podium-item">
+        <div class="medal">🥇</div>
+        <div class="place">1º lugar</div>
+        <div class="prize">Tênis de corrida</div>
+      </div>
+      <div class="podium-item">
+        <div class="medal">🥈</div>
+        <div class="place">2º lugar</div>
+        <div class="prize">Tênis de corrida</div>
+      </div>
+      <div class="podium-item">
+        <div class="medal">🥉</div>
+        <div class="place">3º lugar</div>
+        <div class="prize">Tênis de corrida</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dúvidas -->
+  <div class="section" id="duvidas">
+    <div class="section-title"><span class="ico">💬</span> Dúvidas</div>
+    <p>Consulte o calendário de eventos, acompanhe o ranking ou entre em contato pelo e-mail abaixo.</p>
+    <div class="contact-box">
+      <a href="eventos.html">📅 Calendário de eventos</a>
+      <a href="ranking.html">🏆 Ranking</a>
+      <a href="mailto:agendarun@agendarun.com.br">✉️ agendarun@agendarun.com.br</a>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Circuito Agenda Run · <a href="mailto:agendarun@agendarun.com.br">agendarun@agendarun.com.br</a> · Temporada 2026/27 — Grande São Paulo
+</footer>
+
+<script>if("serviceWorker"in navigator){navigator.serviceWorker.register("/sw.js")}</script>
+</body>
+</html>
