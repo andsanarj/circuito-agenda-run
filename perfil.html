@@ -435,6 +435,7 @@
   let _eventosCache = {}; // cache de eventos por ID
 
   async function init() {
+    try {
     const { data: { session } } = await client.auth.getSession();
     if (!session) { window.location.href = 'login.html'; return; }
 
@@ -520,15 +521,20 @@
     }
 
     // Carregar eventos, histórico e sorteios em paralelo
+    // Cada promessa tem .catch() próprio para que uma falha não bloqueie as demais
     await Promise.all([
-      carregarEventos(corredor.id),
-      carregarHistorico(corredor.id),
-      carregarSorteiosPerfil(corredor.id, !!corredor.assinante),
-      carregarBannerGanhador(corredor.id),
+      carregarEventos(corredor.id).catch(e => console.error('[perfil] carregarEventos:', e)),
+      carregarHistorico(corredor.id).catch(e => console.error('[perfil] carregarHistorico:', e)),
+      carregarSorteiosPerfil(corredor.id, !!corredor.assinante).catch(e => console.error('[perfil] carregarSorteios:', e)),
+      carregarBannerGanhador(corredor.id).catch(e => console.error('[perfil] carregarBanner:', e)),
     ]);
 
     document.getElementById('loading').style.display = 'none';
     document.getElementById('conteudo').style.display = 'block';
+    } catch(e) {
+      console.error('[perfil] init() error:', e);
+      document.getElementById('loading').innerHTML = 'Erro ao carregar o perfil. <a href="login.html">Tentar novamente</a>';
+    }
   }
 
   // ── EVENTOS (só os que o corredor adicionou à lista) ─────────
