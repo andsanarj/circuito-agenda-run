@@ -432,6 +432,15 @@
     if (!corredorAssinanteGlobal) return 0;
     return 0.5; // +0,5 pt para todos os assinantes
   }
+
+  function getTierLabel() {
+    if (!corredorAssinanteDesdeGlobal) return 'Assinante';
+    const meses = Math.floor((Date.now() - new Date(corredorAssinanteDesdeGlobal).getTime()) / (1000 * 60 * 60 * 24 * 30));
+    if (meses >= 13) return '💎 Elite';
+    if (meses >= 9)  return '🥇 Ouro';
+    if (meses >= 5)  return '🥈 Prata';
+    return '🥉 Bronze';
+  }
   let _eventosCache = {}; // cache de eventos por ID
 
   async function init() {
@@ -744,7 +753,7 @@
         <div class="pts-bloco assinante">
           <div class="pts-bloco-icon">⭐</div>
           <div class="pts-bloco-info">
-            <div class="pts-bloco-titulo">Você é assinante — ${tierLabel}</div>
+            <div class="pts-bloco-titulo">Você é assinante — ${getTierLabel()}</div>
             <div class="pts-bloco-detalhe">
               🏆 Pontuação base: <strong>${labelBase}</strong><br>
               ✅ Bônus assinante: <strong>+${bonus} pt</strong> já sendo computado!
