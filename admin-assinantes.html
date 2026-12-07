@@ -198,6 +198,13 @@
           <input type="date" id="mData" style="padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;">
         </div>
       </div>
+      <div style="margin-bottom:14px;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:10px 14px;">
+        <label style="display:block;font-size:11px;color:#7a5800;font-weight:700;margin-bottom:4px;">🔒 CARÊNCIA ATÉ (opcional)</label>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <input type="date" id="mCarencia" style="padding:8px 10px;border:1px solid #ffe082;border-radius:8px;font-size:13px;font-family:inherit;background:#fffdf0;">
+          <span style="font-size:12px;color:#9a7000;">Se preenchido, o assinante ficará impedido de participar de sorteios até esta data.</span>
+        </div>
+      </div>
       <button onclick="salvarBeneficioModal()" style="background:#E8622A;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">➕ Adicionar</button>
       <span id="msgModalBeneficio" style="font-size:13px;margin-left:10px;"></span>
     </div>
@@ -573,6 +580,8 @@
     const titulo = document.getElementById('mTitulo').value.trim();
     const msg = document.getElementById('msgModalBeneficio');
     if (!titulo) { msg.textContent = '⚠️ Informe o título.'; msg.style.color = '#b00020'; return; }
+    const carenciaAte = document.getElementById('mCarencia').value || null;
+
     const { error } = await sb.from('beneficios_assinantes').insert([{
       corredor_id: _beneficioCorredorId,
       icone:       document.getElementById('mIcone').value.trim() || '🎁',
@@ -581,13 +590,25 @@
       data:        document.getElementById('mData').value || null,
     }]);
     if (error) { msg.textContent = 'Erro: ' + error.message; msg.style.color = '#b00020'; return; }
-    msg.textContent = '✅ Adicionado!'; msg.style.color = '#1a7a4a';
+
+    // Salvar carência se informada
+    if (carenciaAte) {
+      const { error: errCar } = await sb.from('corredores')
+        .update({ carencia_sorteio_ate: carenciaAte })
+        .eq('id', _beneficioCorredorId);
+      if (errCar) { msg.textContent = 'Benefício salvo, mas erro ao salvar carência: ' + errCar.message; msg.style.color = '#b00020'; return; }
+    }
+
+    msg.textContent = carenciaAte ? '✅ Adicionado! Carência registrada.' : '✅ Adicionado!';
+    msg.style.color = '#1a7a4a';
     document.getElementById('mTitulo').value = '';
     document.getElementById('mDescricao').value = '';
     document.getElementById('mData').value = '';
+    document.getElementById('mCarencia').value = '';
     document.getElementById('mIcone').value = '🎁';
     setTimeout(() => { msg.textContent = ''; }, 3000);
-    await renderBeneficiosModal(_beneficioCorredorId);
+    // Recarrega modal para atualizar o bloco de carência
+    await abrirBeneficios(_beneficioCorredorId, document.getElementById('nomeBeneficiario').textContent);
   }
 
   async function excluirBeneficio(id) {
