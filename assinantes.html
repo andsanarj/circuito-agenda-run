@@ -371,9 +371,10 @@
     }
 
     // Buscar contagem de inscritos por sorteio
-    const { data: todasInscs } = await sb.from('sorteio_inscricoes').select('sorteio_id');
+    // RPC: contagem real (RLS só deixa ver as próprias linhas; select simples também trunca em 1000)
+    const { data: contagens } = await sb.rpc('sorteio_contagens');
     const contagem = {};
-    (todasInscs || []).forEach(i => { contagem[i.sorteio_id] = (contagem[i.sorteio_id] || 0) + 1; });
+    (contagens || []).forEach(c => { contagem[c.sorteio_id] = Number(c.qtd); });
 
     const inscrito = new Set((minhasInscs || []).map(i => i.sorteio_id));
     const fmt = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
@@ -522,11 +523,8 @@
     document.getElementById('modalBody').innerHTML = '<div class="modal-vazio">Carregando...</div>';
     document.getElementById('modalParticipantes').classList.add('aberto');
 
-    const { data, error } = await sb
-      .from('sorteio_inscricoes')
-      .select('corredor:corredor_id(nome), created_at')
-      .eq('sorteio_id', sorteioId)
-      .order('created_at', { ascending: true });
+    const { data: rows, error } = await sb.rpc('sorteio_participantes', { p_sorteio: sorteioId });
+    const data = (rows || []).map(r => ({ corredor: { nome: r.nome }, created_at: r.created_at }));
 
     if (error || !data || data.length === 0) {
       document.getElementById('modalBody').innerHTML = '<div class="modal-vazio">Nenhum participante inscrito ainda.</div>';
