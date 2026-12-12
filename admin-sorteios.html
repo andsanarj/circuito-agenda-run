@@ -317,8 +317,17 @@
       return;
     }
 
-    const { data: inscricoes } = await sb.from('sorteio_inscricoes')
-      .select('sorteio_id, corredor_id, corredores(nome, email)');
+    // Paginação: o Supabase limita 1000 linhas por consulta e os inscritos dos sorteios abertos ficavam de fora
+    const inscricoes = [];
+    for (let from = 0; ; from += 1000) {
+      const { data: page, error: errPage } = await sb.from('sorteio_inscricoes')
+        .select('sorteio_id, corredor_id, created_at, corredores(nome, email)')
+        .order('created_at', { ascending: true })
+        .range(from, from + 999);
+      if (errPage) { console.error('[admin-sorteios] inscrições:', errPage); break; }
+      inscricoes.push(...(page || []));
+      if (!page || page.length < 1000) break;
+    }
 
     const inscMap = {};
     (inscricoes || []).forEach(i => {
