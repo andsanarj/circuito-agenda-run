@@ -78,6 +78,8 @@
     .pedidos-lista { margin-top:12px; background:#fff; border:1px solid #e3f3ea; border-radius:8px; padding:10px 14px; font-size:13px; color:#444; line-height:1.8; display:none; }
     .pedidos-lista.aberto { display:block; }
     .pedidos-lista small { color:#999; }
+    .lista-acoes { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid #eef5f0; }
+    .resumo-acoes { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
     .empty { text-align:center; color:#bbb; padding:32px; font-size:14px; }
     footer { text-align:center; padding:24px; color:#999; font-size:13px; }
   </style>
@@ -109,6 +111,10 @@
       <label class="chk"><input type="checkbox" id="soAtivas" onchange="render()"> Só com serviço</label>
     </div>
     <div class="resumo" id="resumo"></div>
+    <div class="resumo-acoes">
+      <button class="btn btn-primary btn-sm" onclick="copiarLista(null, this)">📋 Copiar todos os pedidos (todas as corridas)</button>
+      <button class="btn btn-gray btn-sm" onclick="baixarCsv(null)">⬇️ Baixar planilha geral (CSV)</button>
+    </div>
     <div id="lista"><div class="empty">Carregando corridas...</div></div>
   </div>
 </div>
@@ -215,7 +221,13 @@
               <button class="btn btn-gray btn-sm" onclick="togglePedidos('${ev.id}')">👥 ${pedidos.length} pedido${pedidos.length !== 1 ? 's' : ''}</button>
               <span id="msg-${ev.id}"></span>
             </div>
-            <div class="pedidos-lista${abertos.has(ev.id) ? ' aberto' : ''}" id="ped-${ev.id}" data-agenda="${ev.id}">${pedHtml}</div>
+            <div class="pedidos-lista${abertos.has(ev.id) ? ' aberto' : ''}" id="ped-${ev.id}" data-agenda="${ev.id}">
+              ${pedidos.length ? `<div class="lista-acoes">
+                <button class="btn btn-primary btn-sm" onclick="copiarLista('${ev.id}', this)">📋 Copiar tudo</button>
+                <button class="btn btn-gray btn-sm" onclick="baixarCsv('${ev.id}')">⬇️ Baixar planilha (CSV)</button>
+              </div>` : ''}
+              ${pedHtml}
+            </div>
           </div>`;
       }
 
@@ -272,6 +284,55 @@
     sv.pedidos_ate = pedidos_ate; sv.observacao = observacao;
     msg.className = 'msg-ok'; msg.textContent = '✅ Salvo!';
     setTimeout(() => { msg.textContent = ''; }, 2500);
+  }
+
+  // ── Exportação: nome + telefone ──────────────────────────────
+  // agendaId = null → todas as corridas com pedidos
+  function blocosExport(agendaId) {
+    return agenda
+      .filter(ev => (agendaId ? ev.id === agendaId : true) && servicoPorAgenda[ev.id])
+      .map(ev => ({ ev, pedidos: pedidosPorServico[servicoPorAgenda[ev.id].id] || [] }))
+      .filter(b => b.pedidos.length);
+  }
+
+  function fmtDataBR(d) { return d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR') : ''; }
+
+  function textoLista(agendaId) {
+    return blocosExport(agendaId).map(({ ev, pedidos }) =>
+      `${ev.nome} — ${fmtDataBR(ev.data)}\n` +
+      pedidos.map(p => `${p.nome || '—'} - ${p.telefone || 'sem telefone'}`).join('\n')
+    ).join('\n\n');
+  }
+
+  async function copiarLista(agendaId, btn) {
+    const texto = textoLista(agendaId);
+    if (!texto) { alert('Nenhum pedido para copiar.'); return; }
+    try {
+      await navigator.clipboard.writeText(texto);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    const original = btn.textContent;
+    btn.textContent = '✅ Copiado!';
+    setTimeout(() => { btn.textContent = original; }, 2000);
+  }
+
+  function baixarCsv(agendaId) {
+    const blocos = blocosExport(agendaId);
+    if (!blocos.length) { alert('Nenhum pedido para baixar.'); return; }
+    const cel = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const linhas = [['Corrida', 'Data', 'Nome', 'Telefone'].map(cel).join(';')];
+    blocos.forEach(({ ev, pedidos }) =>
+      pedidos.forEach(p => linhas.push([ev.nome, fmtDataBR(ev.data), p.nome, p.telefone].map(cel).join(';')))
+    );
+    const blob = new Blob(['﻿' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = agendaId ? `retirada-kit-${blocos[0].ev.nome.replace(/[^\w]+/g, '-').toLowerCase()}.csv` : 'retirada-kit-todos-os-pedidos.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   function togglePedidos(agendaId) {
