@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0F2D4A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Circuito AR">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retirada de Kit — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter','Segoe UI',sans-serif; background:#f0f4f8; min-height:100vh; }
+    h1,h2,h3 { font-family:'Barlow Condensed',sans-serif; }
+    header { background:#0F2D4A; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:3px solid #E8622A; flex-wrap:wrap; }
+    header .logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    header .logo img { height:36px; }
+    header .logo span { color:#fff; font-weight:700; font-size:15px; }
+    .badge-admin { background:#E8622A; color:#fff; font-size:11px; font-weight:700; padding:4px 10px; border-radius:4px; text-transform:uppercase; }
+    .btn-sair { background:rgba(255,255,255,0.15); color:#fff; border:none; padding:7px 14px; border-radius:20px; font-size:13px; cursor:pointer; }
+    .btn-voltar { color:#fff; font-size:13px; font-weight:600; text-decoration:none; background:rgba(255,255,255,0.1); padding:7px 14px; border-radius:20px; }
+    .container { max-width:1000px; margin:32px auto; padding:0 20px; }
+    .card { background:#fff; border-radius:12px; padding:28px; box-shadow:0 2px 12px rgba(0,0,0,0.07); margin-bottom:24px; }
+    .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; flex-wrap:wrap; gap:10px; }
+    h2 { font-size:22px; color:#1F4E79; }
+    .sub { font-size:13px; color:#888; margin-bottom:18px; }
+    label { display:block; font-size:12px; color:#666; font-weight:600; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.3px; }
+    input[type=text], input[type=date], textarea, select { width:100%; padding:9px 12px; border:1px solid #ddd; border-radius:8px; font-size:13px; font-family:inherit; }
+    input:focus, textarea:focus, select:focus { outline:none; border-color:#1F4E79; box-shadow:0 0 0 3px rgba(31,78,121,0.08); }
+    textarea { min-height:56px; resize:vertical; }
+    .btn { padding:8px 16px; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .btn-primary { background:#1F4E79; color:#fff; }
+    .btn-gray { background:#f0f4f8; color:#444; border:1px solid #ddd; }
+    .btn-sm { padding:5px 12px; font-size:12px; }
+
+    .filtros { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:18px; }
+    .filtros input[type=text] { flex:1; min-width:200px; width:auto; }
+    .filtros label.chk { display:flex; align-items:center; gap:6px; margin:0; text-transform:none; font-size:13px; color:#444; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .resumo { font-size:13px; color:#888; margin-bottom:14px; }
+    .resumo strong { color:#1F4E79; }
+
+    .mes-header { font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:800; color:#1F4E79; text-transform:uppercase; letter-spacing:1px; margin:22px 0 10px; padding-bottom:6px; border-bottom:2px solid #e8edf2; }
+    .ev { border:1px solid #e8edf2; border-radius:10px; margin-bottom:10px; overflow:hidden; background:#fff; }
+    .ev.on { border-color:#a3e0c0; background:#fbfffd; }
+    .ev-row { display:flex; align-items:center; gap:14px; padding:12px 16px; }
+    .ev-data { min-width:52px; text-align:center; background:#0F2D4A; color:#fff; border-radius:8px; padding:6px 4px; flex-shrink:0; }
+    .ev-data .d { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:800; line-height:1; }
+    .ev-data .m { font-size:10px; text-transform:uppercase; color:#a8c8e8; font-weight:700; }
+    .ev-info { flex:1; min-width:0; }
+    .ev-nome { font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:800; color:#1F4E79; line-height:1.15; }
+    .ev-meta { font-size:12px; color:#888; margin-top:2px; }
+    .ev-meta .circ { background:#e0f7f8; color:#1a6370; font-weight:700; padding:1px 7px; border-radius:10px; margin-left:4px; }
+
+    /* Switch */
+    .switch-wrap { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+    .switch-wrap span { font-size:12px; font-weight:700; color:#888; white-space:nowrap; }
+    .ev.on .switch-wrap span { color:#1a7a4a; }
+    .switch { position:relative; width:46px; height:26px; flex-shrink:0; }
+    .switch input { opacity:0; width:0; height:0; position:absolute; }
+    .slider { position:absolute; inset:0; background:#ccd3da; border-radius:26px; cursor:pointer; transition:.2s; }
+    .slider::before { content:''; position:absolute; width:20px; height:20px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; }
+    .switch input:checked + .slider { background:#1a7a4a; }
+    .switch input:checked + .slider::before { transform:translateX(20px); }
+    .switch input:disabled + .slider { opacity:.5; cursor:wait; }
+
+    .ev-extra { border-top:1px solid #e3f3ea; background:#f4fbf7; padding:14px 16px; }
+    .extra-grid { display:grid; grid-template-columns:200px 1fr; gap:14px; margin-bottom:12px; }
+    @media(max-width:640px){ .extra-grid { grid-template-columns:1fr; } .ev-row { flex-wrap:wrap; } }
+    .extra-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .msg-ok { font-size:12px; color:#1a7a4a; font-weight:700; }
+    .msg-err { font-size:12px; color:#b00020; font-weight:700; }
+    .pedidos-lista { margin-top:12px; background:#fff; border:1px solid #e3f3ea; border-radius:8px; padding:10px 14px; font-size:13px; color:#444; line-height:1.8; display:none; }
+    .pedidos-lista.aberto { display:block; }
+    .pedidos-lista small { color:#999; }
+    .empty { text-align:center; color:#bbb; padding:32px; font-size:14px; }
+    footer { text-align:center; padding:24px; color:#999; font-size:13px; }
+  </style>
+</head>
+<body>
+<header>
+  <a href="index.html" class="logo">
+    <img src="logo.png" alt="Agenda Run">
+    <span>Circuito Agenda Run</span>
+  </a>
+  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+    <span class="badge-admin">⚙️ Admin</span>
+    <a href="admin.html" class="btn-voltar">← Painel</a>
+    <a href="retirada-kit.html" class="btn-voltar">👁️ Ver página do assinante</a>
+    <button class="btn-sair" onclick="sair()">Sair</button>
+  </div>
+</header>
+
+<div id="telaAcesso" style="text-align:center;padding:80px 20px;"><p style="color:#888;">Verificando acesso...</p></div>
+
+<div id="conteudo" style="display:none;">
+<div class="container">
+  <div class="card">
+    <div class="card-header"><h2>📦 Serviço de Retirada de Kit</h2></div>
+    <p class="sub">Todas as corridas da Agenda Completa. Ative a chave nas corridas em que teremos o serviço: elas passam a aparecer na página exclusiva dos assinantes, que escolhem se querem a retirada.</p>
+
+    <div class="filtros">
+      <input type="text" id="busca" placeholder="Buscar corrida ou cidade..." oninput="render()">
+      <label class="chk"><input type="checkbox" id="soAtivas" onchange="render()"> Só com serviço</label>
+    </div>
+    <div class="resumo" id="resumo"></div>
+    <div id="lista"><div class="empty">Carregando corridas...</div></div>
+  </div>
+</div>
+</div>
+
+<footer>Circuito Agenda Run · Painel Administrativo</footer>
+
+<script>
+  const SUPABASE_URL = 'https://tbveeaupcmpltncjwfgt.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_z5uS2VpSMnOHFmQV49yEZQ_WZBB0VoD';
+  const ADMIN_EMAILS = ['agendarun1@gmail.com', 'amandafrancoroberti@yahoo.com'];
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+  let agenda = [];            // agenda_eventos futuros
+  let servicoPorAgenda = {};  // agenda_evento_id -> {id, pedidos_ate, observacao}
+  let pedidosPorServico = {}; // retirada_evento_id -> [{nome, telefone, email, instagram, created_at}]
+
+  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  sb.auth.getSession().then(async ({ data: { session } }) => {
+    if (!session || !ADMIN_EMAILS.includes(session.user.email)) {
+      document.getElementById('telaAcesso').innerHTML = `<h2 style="color:#b00020;">🔒 Acesso Negado</h2><p style="margin:12px 0;"><a href="login.html" style="color:#1F4E79;font-weight:700;">Fazer login</a></p>`;
+      return;
+    }
+    document.getElementById('telaAcesso').style.display = 'none';
+    document.getElementById('conteudo').style.display = 'block';
+    carregar();
+  });
+
+  async function sair() { await sb.auth.signOut(); window.location.href = 'login.html'; }
+
+  async function carregar() {
+    const hoje = new Date().toISOString().split('T')[0];
+    const [ag, sv, pd] = await Promise.all([
+      sb.from('agenda_eventos').select('id, nome, data, cidade, distancias, circuito_agenda_run').gte('data', hoje).order('data', { ascending: true }),
+      sb.from('retirada_kit_eventos').select('id, agenda_evento_id, pedidos_ate, observacao'),
+      sb.from('retirada_kit_pedidos').select('retirada_evento_id, created_at, corredores(nome, telefone, email, instagram)').order('created_at', { ascending: true }),
+    ]);
+    if (ag.error) { document.getElementById('lista').innerHTML = `<div class="empty">Erro ao carregar agenda: ${esc(ag.error.message)}</div>`; return; }
+
+    agenda = ag.data || [];
+    servicoPorAgenda = {};
+    (sv.data || []).forEach(s => { servicoPorAgenda[s.agenda_evento_id] = s; });
+    pedidosPorServico = {};
+    (pd.data || []).forEach(p => {
+      (pedidosPorServico[p.retirada_evento_id] ||= []).push({ ...(p.corredores || {}), created_at: p.created_at });
+    });
+    render();
+  }
+
+  function render() {
+    const termo = document.getElementById('busca').value.trim().toLowerCase();
+    const soAtivas = document.getElementById('soAtivas').checked;
+    const abertos = new Set(
+      [...document.querySelectorAll('.pedidos-lista.aberto')].map(el => el.dataset.agenda)
+    );
+
+    const lista = agenda.filter(ev => {
+      if (soAtivas && !servicoPorAgenda[ev.id]) return false;
+      if (!termo) return true;
+      return (ev.nome || '').toLowerCase().includes(termo) || (ev.cidade || '').toLowerCase().includes(termo);
+    });
+
+    const totalAtivas = Object.keys(servicoPorAgenda).filter(id => agenda.some(a => a.id === id)).length;
+    const totalPedidos = Object.values(servicoPorAgenda).reduce((n, s) => n + (pedidosPorServico[s.id]?.length || 0), 0);
+    document.getElementById('resumo').innerHTML =
+      `<strong>${totalAtivas}</strong> corrida${totalAtivas !== 1 ? 's' : ''} com o serviço · <strong>${totalPedidos}</strong> pedido${totalPedidos !== 1 ? 's' : ''} no total · exibindo ${lista.length} de ${agenda.length}`;
+
+    if (!lista.length) { document.getElementById('lista').innerHTML = '<div class="empty">Nenhuma corrida encontrada.</div>'; return; }
+
+    let html = '', mesAtual = '';
+    lista.forEach(ev => {
+      const d = ev.data ? new Date(ev.data + 'T12:00:00') : null;
+      const mes = d ? `${MESES[d.getMonth()]} ${d.getFullYear()}` : 'Sem data';
+      if (mes !== mesAtual) { html += `<div class="mes-header">${mes}</div>`; mesAtual = mes; }
+
+      const sv = servicoPorAgenda[ev.id];
+      const pedidos = sv ? (pedidosPorServico[sv.id] || []) : [];
+      const dia = d ? String(d.getDate()).padStart(2, '0') : '—';
+      const mAbrev = d ? d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : '';
+      const meta = [ev.cidade ? `📍 ${esc(ev.cidade)}` : '', ev.distancias ? `🏃 ${esc(ev.distancias)}` : ''].filter(Boolean).join(' · ');
+      const circ = ev.circuito_agenda_run ? '<span class="circ">🏅 Circuito</span>' : '';
+
+      let extra = '';
+      if (sv) {
+        const pedHtml = pedidos.length
+          ? pedidos.map((p, i) => `${i + 1}. <strong>${esc(p.nome || '—')}</strong> <small>${esc(p.telefone || '')} ${p.instagram ? '· ' + esc(p.instagram) : ''} ${p.email ? '· ' + esc(p.email) : ''}</small>`).join('<br>')
+          : '<small>Nenhum pedido ainda.</small>';
+        extra = `
+          <div class="ev-extra">
+            <div class="extra-grid">
+              <div>
+                <label>Pedidos até (opcional)</label>
+                <input type="date" id="prazo-${ev.id}" value="${sv.pedidos_ate || ''}">
+              </div>
+              <div>
+                <label>Observação para o assinante (opcional)</label>
+                <textarea id="obs-${ev.id}" placeholder="Ex: Retirada na loja X, entrega do kit no dia anterior...">${esc(sv.observacao || '')}</textarea>
+              </div>
+            </div>
+            <div class="extra-actions">
+              <button class="btn btn-primary btn-sm" onclick="salvarDetalhes('${ev.id}')">💾 Salvar</button>
+              <button class="btn btn-gray btn-sm" onclick="togglePedidos('${ev.id}')">👥 ${pedidos.length} pedido${pedidos.length !== 1 ? 's' : ''}</button>
+              <span id="msg-${ev.id}"></span>
+            </div>
+            <div class="pedidos-lista${abertos.has(ev.id) ? ' aberto' : ''}" id="ped-${ev.id}" data-agenda="${ev.id}">${pedHtml}</div>
+          </div>`;
+      }
+
+      html += `
+        <div class="ev${sv ? ' on' : ''}">
+          <div class="ev-row">
+            <div class="ev-data"><div class="d">${dia}</div><div class="m">${mAbrev}</div></div>
+            <div class="ev-info">
+              <div class="ev-nome">${esc(ev.nome)}</div>
+              <div class="ev-meta">${meta}${circ}</div>
+            </div>
+            <div class="switch-wrap">
+              <span>${sv ? 'Com retirada de kit' : 'Sem serviço'}</span>
+              <label class="switch">
+                <input type="checkbox" ${sv ? 'checked' : ''} onchange="alternar('${ev.id}', this)">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          ${extra}
+        </div>`;
+    });
+    document.getElementById('lista').innerHTML = html;
+  }
+
+  async function alternar(agendaId, chk) {
+    chk.disabled = true;
+    const sv = servicoPorAgenda[agendaId];
+
+    if (chk.checked) {
+      const { data, error } = await sb.from('retirada_kit_eventos').insert([{ agenda_evento_id: agendaId }]).select().single();
+      if (error) { alert('Erro ao ativar: ' + error.message); chk.checked = false; chk.disabled = false; return; }
+      servicoPorAgenda[agendaId] = data;
+    } else {
+      const qtd = sv ? (pedidosPorServico[sv.id]?.length || 0) : 0;
+      if (qtd > 0 && !confirm(`Esta corrida já tem ${qtd} pedido(s) de assinantes. Desativar o serviço apaga esses pedidos. Continuar?`)) {
+        chk.checked = true; chk.disabled = false; return;
+      }
+      const { error } = await sb.from('retirada_kit_eventos').delete().eq('id', sv.id);
+      if (error) { alert('Erro ao desativar: ' + error.message); chk.checked = true; chk.disabled = false; return; }
+      delete servicoPorAgenda[agendaId];
+      delete pedidosPorServico[sv.id];
+    }
+    render();
+  }
+
+  async function salvarDetalhes(agendaId) {
+    const sv = servicoPorAgenda[agendaId];
+    const msg = document.getElementById('msg-' + agendaId);
+    const pedidos_ate = document.getElementById('prazo-' + agendaId).value || null;
+    const observacao = document.getElementById('obs-' + agendaId).value.trim() || null;
+    const { error } = await sb.from('retirada_kit_eventos').update({ pedidos_ate, observacao }).eq('id', sv.id);
+    if (error) { msg.className = 'msg-err'; msg.textContent = 'Erro: ' + error.message; return; }
+    sv.pedidos_ate = pedidos_ate; sv.observacao = observacao;
+    msg.className = 'msg-ok'; msg.textContent = '✅ Salvo!';
+    setTimeout(() => { msg.textContent = ''; }, 2500);
+  }
+
+  function togglePedidos(agendaId) {
+    document.getElementById('ped-' + agendaId).classList.toggle('aberto');
+  }
+</script>
+<script>if("serviceWorker"in navigator){navigator.serviceWorker.register("/sw.js")}</script>
+</body>
+</html>

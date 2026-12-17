@@ -146,6 +146,7 @@
     <a href="ranking.html">🏆 Ranking</a>
     <a href="circuito-assinantes.html">🏅 Circuito</a>
     <a href="agenda-assinantes.html">🗓️ Agenda</a>
+    <a href="retirada-kit.html">📦 Retirada de Kit</a>
     <a href="perfil.html">👤 Perfil</a>
   </nav>
 </header>
@@ -193,6 +194,23 @@
           Sorteios exclusivos para membros do Circuito. Clique em <strong>Quero participar</strong> para entrar no sorteio!
         </p>
         <div id="listaSorteios" class="loading">Carregando sorteios...</div>
+      </div>
+    </div>
+
+    <!-- Retirada de Kit -->
+    <div class="card" id="cardRetiradaKit">
+      <div class="card-header">
+        <h2>📦 Retirada de Kit</h2>
+        <span>Serviço para assinantes</span>
+      </div>
+      <div class="card-body">
+        <p style="font-size:14px; color:#555; margin-bottom:14px;">
+          Veja as próximas corridas com serviço de retirada de kit e escolha em quais você quer usar.
+        </p>
+        <div id="listaRetiradaKit" class="loading" style="padding:24px;">Carregando...</div>
+        <div class="btn-ver-todos">
+          <a href="retirada-kit.html" class="btn-agenda circuito">📦 Ver todas e solicitar retirada</a>
+        </div>
       </div>
     </div>
 
@@ -248,6 +266,57 @@
   const SUPABASE_KEY = 'sb_publishable_z5uS2VpSMnOHFmQV49yEZQ_WZBB0VoD';
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+  // Prévia das próximas corridas com serviço de retirada de kit
+  async function carregarRetiradaKit(corredorId) {
+    const div = document.getElementById('listaRetiradaKit');
+    try {
+      const hoje = new Date().toISOString().split('T')[0];
+      const [{ data: servicos, error }, { data: pedidos }] = await Promise.all([
+        sb.from('retirada_kit_eventos')
+          .select('id, pedidos_ate, agenda:agenda_evento_id!inner(nome, data, cidade)')
+          .gte('agenda.data', hoje),
+        sb.from('retirada_kit_pedidos').select('retirada_evento_id').eq('corredor_id', corredorId),
+      ]);
+      if (error) throw error;
+
+      if (!servicos?.length) {
+        div.className = 'empty';
+        div.innerHTML = 'Ainda não há corridas com retirada de kit. Em breve!';
+        return;
+      }
+
+      const meus = new Set((pedidos || []).map(p => p.retirada_evento_id));
+      servicos.sort((a, b) => (a.agenda.data || '').localeCompare(b.agenda.data || ''));
+      const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+      div.className = '';
+      div.style.padding = '0';
+      div.innerHTML = servicos.slice(0, 3).map(s => {
+        const d = s.agenda.data ? new Date(s.agenda.data + 'T12:00:00') : null;
+        const dia = d ? String(d.getDate()).padStart(2, '0') : '—';
+        const mes = d ? d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : '';
+        const status = meus.has(s.id)
+          ? '<span class="corrida-cupom" style="color:#1a7a4a;background:#e6f9f0;">✓ Você pediu</span>'
+          : '';
+        return `
+          <div class="corrida-mini">
+            <div class="corrida-data-box"><div class="dia">${dia}</div><div class="mes">${mes}</div></div>
+            <div class="corrida-info">
+              <div class="corrida-nome">${esc(s.agenda.nome)}</div>
+              <div class="corrida-sub">${s.agenda.cidade ? '📍 ' + esc(s.agenda.cidade) : ''}</div>
+            </div>
+            ${status}
+          </div>`;
+      }).join('') + (servicos.length > 3
+        ? `<div style="font-size:12px;color:#888;text-align:center;padding-top:10px;">+ ${servicos.length - 3} corrida${servicos.length - 3 !== 1 ? 's' : ''} com o serviço</div>`
+        : '');
+    } catch (e) {
+      console.error('[assinantes] retirada de kit:', e);
+      div.className = 'empty';
+      div.innerHTML = 'Não foi possível carregar agora.';
+    }
+  }
+
   async function init() {
     const { data: { session } } = await sb.auth.getSession();
 
@@ -270,6 +339,7 @@
       corredorIdGlobal = corredor.id;
       document.getElementById('conteudo').style.display = 'block';
       carregarProximasCorridas();
+      carregarRetiradaKit(corredor.id);
       carregarBeneficiosAssinante();
       carregarSorteios(corredor.id, corredor.carencia_sorteio_ate);
       carregarMeusPremios(corredor.id);
