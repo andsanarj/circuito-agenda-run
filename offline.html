@@ -27,6 +27,19 @@
   <h1>Sem conexão</h1>
   <p>Você está offline. Verifique sua internet e tente novamente.</p>
   <button onclick="window.location.reload()">Tentar novamente</button>
-  <script>if("serviceWorker"in navigator){navigator.serviceWorker.register("/sw.js")}</script>
+  <script>
+    if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js"); }
+    // Se o aparelho está online, tenta de novo sozinho (até 2 vezes) em vez de prender o usuário aqui
+    window.addEventListener('online', () => window.location.reload());
+    try {
+      const n = Number(sessionStorage.getItem('offlineRetry') || 0);
+      if (navigator.onLine && n < 2) {
+        sessionStorage.setItem('offlineRetry', String(n + 1));
+        setTimeout(() => window.location.reload(), 1500);
+      } else if (!navigator.onLine) {
+        sessionStorage.removeItem('offlineRetry');
+      }
+    } catch (e) {}
+  </script>
 </body>
 </html>
