@@ -88,9 +88,19 @@ self.addEventListener('fetch', e => {
       }
       return res;
     } catch {
+      // Em navegação, tenta de novo com um GET simples (sem as particularidades da requisição de navegação)
+      if (req.mode === 'navigate') {
+        try {
+          return await fetch(req.url, { redirect: 'follow', credentials: 'same-origin' });
+        } catch {}
+      }
       const cached = await buscarNoCache(req);
       if (cached) return cached;
-      if (req.mode === 'navigate') return caches.match('/offline.html');
+      if (req.mode === 'navigate') {
+        // Só mostra "sem conexão" se o aparelho realmente está offline
+        if (self.navigator.onLine === false) return caches.match('/offline.html');
+        return Response.error();
+      }
       return new Response('', { status: 503 });
     }
   })());
